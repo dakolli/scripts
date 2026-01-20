@@ -1,0 +1,15 @@
+// Simple script to click all delete buttons on Google My Activity
+(async function() {
+  const deleteButtons = document.querySelectorAll('[aria-label^="Delete activity item"]');
+  console.log(`Found ${deleteButtons.length} items to delete`);
+  
+  for (let i = 0; i < deleteButtons.length; i++) {
+    deleteButtons[i].scrollIntoView({ behavior: 'smooth', block: 'center' });
+    await new Promise(resolve => setTimeout(resolve, 500));
+    deleteButtons[i].click();
+    await new Promise(resolve => setTimeout(resolve, 1000));
+  }
+  
+  console.log('Deletion complete! Refresh to see remaining items.');
+})();
+

@@ -1,0 +1,55 @@
+var profile_path = location.pathname.match(new RegExp("/[^/]+"));
+var give_up_count = 0;
+var interval = setInterval(function() {
+    var tweet = document.querySelector('article[data-testid="tweet"]');
+    if (tweet) {
+        give_up_count = 0;
+        if (tweet.querySelector('[data-testid="User-Name"] a[href="' + profile_path + '"]')) {
+            console.debug("found own tweet");
+            var dropdown = tweet.querySelector('button[data-testid="caret"]');
+            dropdown.click();
+            setTimeout(function() {
+                var remove = document.querySelector('[data-testid="Dropdown"]').children[0];
+                if (remove) {
+                    console.debug("initiating tweet deletion");
+                    remove.click();
+                    setTimeout(function() {
+                        var confirm = document.querySelector('[data-testid="confirmationSheetConfirm"]');
+                        if (confirm) {
+                            confirm.click();
+                        } else {
+                            console.error("failed to confirm tweet deletion");
+                        }
+                    }, 500);
+                } else {
+                    console.error("tweet deletion button not found");
+                }
+            }, 500);
+            return;
+        } else {
+            console.debug("found foreign tweet");
+            var unlike = tweet.querySelector('button[data-testid="unlike"]');
+            if (unlike) {
+                console.debug("unliking");
+                unlike.click();
+            }
+            var unretweet = tweet.querySelector('button[data-testid="unretweet"]');
+            if (unretweet) {
+                console.debug("unretweeting");
+                unretweet.click();
+                setTimeout(function() {
+                    console.debug("confirming unretweet");
+                    document.querySelector('[data-testid="unretweetConfirm"]').click();
+                }, 500);
+                return;
+            }
+            tweet.remove();
+        }
+    } else {
+        give_up_count++;
+        if (give_up_count > 10) {
+	        console.debug("looks like we're done; quitting");
+            clearInterval(interval);
+        }
+    }
+}, 1500);
